@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="data:image/svg+xml,
+    <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+    <text y='0.9em' font-size='90'>⚡</text>
+    </svg>">
+
+  <title>URL Shortener - Shrink</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(120deg, #6a11cb, #2575fc);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      animation: gradientMove 10s ease infinite;
+      background-size: 300% 300%;
+    }
+
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(14px);
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 420px;
+      color: #fff;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      text-align: center;
+    }
+
+    p {
+      margin: 0 0 24px;
+      text-align: center;
+      opacity: 0.8;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      margin-bottom: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      border: none;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ff416c, #ff4b2b);
+      color: white;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.3);
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(0,0,0,0.3);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .result a {
+      color: #00ffcc;
+      text-decoration: none;
+      word-break: break-all;
+      flex: 1;
+    }
+
+    .copy-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: none;
+      background: #00ffcc;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      width: 100px;
+    }
+
+    .copy-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .status {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        margin: 16px;
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>⚡ Shrink It</h1>
+    <p>Paste a long URL and make it tiny</p>
+
+    <input id="urlInput" placeholder="https://example.com/very/long/url" />
+    <button onclick="shorten()">Shorten URL</button>
+
+    <div class="result" id="resultBox">
+      <a id="shortUrl" href="#" target="_blank"></a>
+      <button class="copy-btn" onclick="copy()">Copy</button>
+    </div>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    async function shorten() {
+      const url = document.getElementById("urlInput").value;
+      const status = document.getElementById("status");
+      const box = document.getElementById("resultBox");
+      const shortUrlEl = document.getElementById("shortUrl");
+
+      box.style.display = "none";
+      status.textContent = "⏳ Shortening...";
+
+      try {
+        const res = await fetch("/shorten", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          status.textContent = data.error;
+          return;
+        }
+
+        shortUrlEl.href = data.shortUrl;
+        shortUrlEl.textContent = data.shortUrl;
+        box.style.display = "flex";
+        box.style.flexDirection = "column";
+        status.textContent = "URL Generated!";
+      } catch {
+        status.textContent = "❌ Something went wrong";
+      }
+    }
+
+    function copy() {
+      const text = document.getElementById("shortUrl").textContent;
+      navigator.clipboard.writeText(text);
+      document.getElementById("status").textContent = "📋 Copied to clipboard!";
+    }
+  </script>
+
+</body>
+</html>
